@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>スケジュール管理アプリ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>スケジュール管理</h1>
+      <div class="header-controls">
+        <button id="prev-week" class="nav-btn">&larr; 前週</button>
+        <span id="current-week"></span>
+        <button id="next-week" class="nav-btn">次週 &rarr;</button>
+        <button id="today-btn" class="nav-btn">今日</button>
+      </div>
+    </header>
+
+    <div class="schedule-container">
+      <div class="time-column">
+        <div class="day-header"></div>
+      </div>
+      <div class="days-container" id="days-container"></div>
+    </div>
+
+    <!-- 予定追加/編集モーダル -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div class="modal">
+        <h2 id="modal-title">予定を追加</h2>
+        <form id="event-form">
+          <div class="form-group">
+            <label for="event-name">タイトル</label>
+            <input type="text" id="event-name" required placeholder="予定のタイトル">
+          </div>
+          <div class="form-group">
+            <label for="event-date">日付</label>
+            <input type="date" id="event-date" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="event-start">開始時間</label>
+              <select id="event-start"></select>
+            </div>
+            <div class="form-group">
+              <label for="event-end">終了時間</label>
+              <select id="event-end"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="event-color">色</label>
+            <div class="color-picker" id="color-picker">
+              <button type="button" class="color-option" data-color="#4A90D9" style="background:#4A90D9"></button>
+              <button type="button" class="color-option" data-color="#E74C3C" style="background:#E74C3C"></button>
+              <button type="button" class="color-option" data-color="#2ECC71" style="background:#2ECC71"></button>
+              <button type="button" class="color-option" data-color="#F39C12" style="background:#F39C12"></button>
+              <button type="button" class="color-option" data-color="#9B59B6" style="background:#9B59B6"></button>
+              <button type="button" class="color-option" data-color="#1ABC9C" style="background:#1ABC9C"></button>
+              <button type="button" class="color-option" data-color="#E67E22" style="background:#E67E22"></button>
+              <button type="button" class="color-option" data-color="#34495E" style="background:#34495E"></button>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="delete-event" class="btn btn-danger hidden">削除</button>
+            <div class="form-actions-right">
+              <button type="button" id="cancel-modal" class="btn btn-secondary">キャンセル</button>
+              <button type="submit" class="btn btn-primary">保存</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
