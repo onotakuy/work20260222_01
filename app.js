@@ -13,6 +13,7 @@
   let events = [];
   let currentWeekStart = getWeekStart(new Date());
   let editingEventId = null;
+  let editingOriginalStart = null;
   let selectedColor = '#4A90D9';
 
   // --- Drag State ---
@@ -125,6 +126,8 @@
   const colorPicker = document.getElementById('color-picker');
   const deleteBtn = document.getElementById('delete-event');
   const cancelBtn = document.getElementById('cancel-modal');
+  const shiftAllCheckbox = document.getElementById('shift-all-events');
+  const shiftAllGroup = document.getElementById('shift-all-group');
   const timeColumn = document.querySelector('.time-column');
 
   // --- Render ---
@@ -629,8 +632,10 @@
 
   function openAddModal(date, start, end) {
     editingEventId = null;
+    editingOriginalStart = null;
     modalTitle.textContent = '予定を追加';
     deleteBtn.classList.add('hidden');
+    shiftAllGroup.classList.add('hidden');
 
     eventNameInput.value = '';
     eventDateInput.value = date;
@@ -648,8 +653,11 @@
     if (!ev) return;
 
     editingEventId = eventId;
+    editingOriginalStart = ev.start;
     modalTitle.textContent = '予定を編集';
     deleteBtn.classList.remove('hidden');
+    shiftAllGroup.classList.remove('hidden');
+    shiftAllCheckbox.checked = false;
 
     eventNameInput.value = ev.title;
     eventDateInput.value = ev.date;
@@ -727,6 +735,26 @@
     if (editingEventId) {
       const ev = events.find(e => e.id === editingEventId);
       if (ev) {
+        // Shift all events on the same day if checkbox is checked
+        if (shiftAllCheckbox.checked && editingOriginalStart) {
+          const delta = timeToMinutes(start) - timeToMinutes(editingOriginalStart);
+          if (delta !== 0) {
+            const originalDate = ev.date;
+            events.forEach(other => {
+              if (other.id !== editingEventId && other.date === originalDate) {
+                let newStart = timeToMinutes(other.start) + delta;
+                let newEnd = timeToMinutes(other.end) + delta;
+                newStart = Math.max(START_HOUR * 60, Math.min(newStart, END_HOUR * 60));
+                newEnd = Math.max(START_HOUR * 60, Math.min(newEnd, END_HOUR * 60));
+                if (newEnd > newStart) {
+                  other.start = minutesToTime(newStart);
+                  other.end = minutesToTime(newEnd);
+                }
+              }
+            });
+          }
+        }
+
         ev.title = title;
         ev.date = date;
         ev.start = start;
